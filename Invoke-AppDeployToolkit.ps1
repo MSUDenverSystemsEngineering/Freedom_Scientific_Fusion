@@ -95,14 +95,14 @@ $adtSession = @{
     # App variables.
     AppVendor = 'Freedom Scientific'
     AppName = 'Fusion'
-    AppVersion = '2026'
+    AppVersion = '2027'
     AppArch = 'x64'
     AppLang = 'en-US'
     AppRevision = ''
     AppSuccessExitCodes = @(0)
     AppRebootExitCodes = @(1641, 3010)
     AppScriptVersion = '1.0.0'
-    AppScriptDate = '04/14/2026'
+    AppScriptDate = '12/07/2026'
     AppScriptAuthor = 'Will Jarvill'
 
     # Install Titles (Only set here to override defaults set by the toolkit).
@@ -129,7 +129,19 @@ function Install-ADTDeployment
     Show-ADTInstallationProgress
 
     ## <Perform Pre-Installation tasks here>
+    If (Test-Path -Path "C:\Program Files\Freedom Scientific\ZoomText\2026\Zt.exe"){
+        Start-ADTProcess -FilePath "F2026.2603.31.400.exe" -ArgumentList '/Uninstall /Silent' -PassThru -WindowStyle Hidden
+    }
+    Else {
+        Write-ADTLogEntry -Message "Fusion 2026 is not installed." -Source 'Installation' -LogType 'CMTrace'
+    }
 
+    If (Test-Path -Path "C:\ProgramData\Freedom Scientific\Auth\Fusion.lic"){
+        Remove-ADTFile -Path "C:\ProgramData\Freedom Scientific\Auth\Fusion.lic"
+    }
+    Else {
+        Write-ADTLogEntry -Message "License file not found, proceeding with installation." -Source 'Licensing' -LogType 'CMTrace'
+    }
 
     ##================================================
     ## MARK: Install
@@ -152,7 +164,7 @@ function Install-ADTDeployment
     }
 
     ## <Perform Installation tasks here>
-    Start-ADTProcess -FilePath "F2026.2603.31.400.exe" -ArgumentList '/Silent' -WindowStyle Hidden
+    Start-ADTProcess -FilePath "F2027.2610.66.400.exe" -ArgumentList '/Silent' -WindowStyle Hidden
 
     ##================================================
     ## MARK: Post-Install
@@ -187,7 +199,9 @@ function Uninstall-ADTDeployment
     Show-ADTInstallationProgress
 
     ## <Perform Pre-Uninstallation tasks here>
-    Start-ADTProcess -FilePath "F2026.2603.31.400.exe" -ArgumentList '/Uninstall /Silent' -WindowStyle Hidden
+    If (Test-Path -Path "C:\ProgramData\Freedom Scientific\Auth\Fusion.lic"){
+        Remove-ADTFile -Path "C:\ProgramData\Freedom Scientific\Auth\Fusion.lic"
+    }
 
     ##================================================
     ## MARK: Uninstall
@@ -206,7 +220,7 @@ function Uninstall-ADTDeployment
     }
 
     ## <Perform Uninstallation tasks here>
-
+    Start-ADTProcess -FilePath "F2027.2610.66.400.exe" -ArgumentList '/Uninstall /Silent' -WindowStyle Hidden
 
     ##================================================
     ## MARK: Post-Uninstallation
